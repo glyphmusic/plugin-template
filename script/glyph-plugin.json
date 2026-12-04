@@ -1,0 +1,29 @@
+{
+  "$schema": "https://raw.githubusercontent.com/glyphmusic/plugins/main/schema/glyph-plugin.schema.json",
+  "schema": 2,
+  "id": "change-me",
+  "name": "My Script",
+  "version": "1.0.0",
+  "author": "your-name",
+  "description": "What your plugin does, in one line.",
+  "license": "MIT",
+  "min_app": "0.15.4",
+  "kind": "extension",
+  "main": "main.js",
+  "permissions": ["playback"],
+  "settings": [
+    {
+      "id": "main",
+      "title": "My Script",
+      "items": [
+        { "id": "toasts", "type": "toggle", "label": "Show the new song", "default": true }
+      ]
+    }
+  ],
+  "commands": [
+    { "id": "hello", "label": "Say hello", "shortcut": "ctrl+alt+h" }
+  ],
+  "menus": [
+    { "id": "copy", "label": "Copy title and artist" }
+  ]
+}

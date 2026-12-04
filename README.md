@@ -25,7 +25,11 @@ Link to `https://glyph.my/plugins/<your id>`. That page shows your theme with it
 
 ## More than colours
 
-This template makes a theme. To rename texts, hide settings or run code (your own settings page, song menu entries, control over playback, library and settings, web requests), make it an **extension**: set `"schema": 2` and `"kind": "extension"`. Start from [the example extension](https://github.com/glyphmusic/plugins/tree/main/examples/now-playing) and read [Extensions](https://docs.glyph.my/plugins/extensions) and the [API reference](https://docs.glyph.my/plugins/api). The Validate workflow checks extensions too, including the `.wasm` your `main` points to.
+This template makes a theme. To rename texts, hide settings or run code (your own settings page and sidebar page, menu entries, commands with shortcuts, control over playback, library and settings, web requests), make it an **extension**.
+
+The easiest way is a **script**: plain JavaScript, no build step. The `script` folder is a starter. Move its three files to the top of the repository (they replace `glyph-plugin.json`; delete `app-icon.png` and `icons` if you don't want a look), give it its own `id`, and edit `main.js`. `glyph.d.ts` lets your editor complete every function. Read [Scripts](https://docs.glyph.my/plugins/scripts) and the [API reference](https://docs.glyph.my/plugins/api), or copy [Rules](https://github.com/glyphmusic/plugins/tree/main/extensions/glyph-rules), a full script by the Glyph team.
+
+For Rust or another compiled language, start from [the example extension](https://github.com/glyphmusic/plugins/tree/main/examples/now-playing) and read [Extensions](https://docs.glyph.my/plugins/extensions). The Validate workflow checks extensions too, including the `main.js` or `.wasm` your `main` points to.
 
 ## More
 
