@@ -11,6 +11,67 @@ declare namespace Glyph {
     duration_s?: number | null;
     explicit?: boolean;
     liked?: boolean;
+    /** Saved on this device. (Glyph 0.15.5) */
+    downloaded?: boolean;
+    /** 0 to 1 while it downloads, null while the size is unknown; missing otherwise. */
+    downloading?: number | null;
+    cover?: string | null;
+    source?: string | null;
+    isrc?: string | null;
+    link?: string | null;
+  }
+
+  /** A colour: #rgb, #rrggbb, #rrggbbaa or "accent". */
+  type Color = string;
+
+  /** A badge on a cover or a tag next to a title. */
+  type Chip = string | {
+    /** Badge: 12 characters at most. Tag: 24. */
+    text?: string;
+    /** A Glyph icon name (or one your look adds with look.icons). */
+    icon?: string;
+    color?: Color;
+    background?: Color;
+    /** Badges only. Default "top-right". */
+    at?: "top-left" | "top-right" | "bottom-left" | "bottom-right";
+  };
+
+  /** How a song looks in lists (permission "songs"). */
+  interface SongDeco {
+    badge?: Chip;
+    tag?: Chip;
+    /** Shown instead of the title / the artist line (200 characters at most). */
+    title?: string;
+    subtitle?: string;
+    dim?: boolean;
+    /** Leaves the song out of lists. */
+    hide?: boolean;
+    /** A thin line on the left of the row. */
+    tint?: Color;
+    /** Up to 10 CSS class names for your style sheet. */
+    class?: string;
+    /** Small pieces of HTML (4000 characters each; safe tags only, see the API reference). */
+    html?: { cover?: string; row?: string; title?: string };
+  }
+
+  /** All parts you give must fit. Lists are compared without upper / lower case. */
+  interface SongWhen {
+    downloaded?: boolean;
+    liked?: boolean;
+    explicit?: boolean;
+    playing?: boolean;
+    artists?: string[];
+    words?: string[];
+    albums?: string[];
+    refs?: string[];
+    /** Seconds. */
+    min_s?: number;
+    max_s?: number;
+  }
+
+  interface SongRule {
+    when: SongWhen;
+    deco: SongDeco;
   }
 
   interface PlayerState {
@@ -57,6 +118,21 @@ declare namespace Glyph {
     empty?: string;
     /** 500 at most. */
     rows?: PageRow[];
+    /**
+     * Free content, 64 KB at most, rewritten into safe tags. Put data-action="id"
+     * on any tag: a click sends a `page` event with that action.
+     */
+    html?: string;
+  }
+
+  /** What shows beside your title bar button (manifest page.topbar). */
+  interface Status {
+    /** 24 characters at most. */
+    text?: string;
+    icon?: string;
+    color?: Color;
+    /** Shown on hover, 200 characters at most. */
+    tip?: string;
   }
 
   interface Events {
@@ -72,7 +148,10 @@ declare namespace Glyph {
     action: { id: string };
     menu: MenuEvent;
     command: { id: string };
+    /** action: "open", a button id, or the data-action of a tag in your page HTML. */
     page: { action: "open" | string; row?: string };
+    /** A list shows songs (permission "songs"; 200 at most). */
+    songs_shown: { songs: Song[] };
     timer: { id: string };
   }
 
@@ -102,6 +181,8 @@ declare const glyph: {
   onMenu(id: string, f: (e: Glyph.MenuEvent) => void): typeof glyph;
   onCommand(id: string, f: (e: Glyph.Events["command"]) => void): typeof glyph;
   onPage(f: (e: Glyph.Events["page"]) => void): typeof glyph;
+  /** Permission "songs". */
+  onSongs(f: (e: Glyph.Events["songs_shown"]) => void): typeof glyph;
 
   /** Runs f once after ms; returns an id for glyph.cancel. */
   after(ms: number, f: () => void): string;
@@ -135,6 +216,8 @@ declare const glyph: {
     /** Fills your own page (manifest `page`). */
     page(page: Glyph.Page): void;
     open_page(): void;
+    /** Text or status beside your title bar button (needs page.topbar); null clears it. */
+    status(status: string | Glyph.Status | null): void;
   };
   storage: Glyph.Group & {
     get(key: string): any;
@@ -182,4 +265,18 @@ declare const glyph: {
   stats: Glyph.Group;
   settings: Glyph.Group;
   audio: Glyph.Group;
+  /** Permission "songs" (Glyph 0.15.5). */
+  songs: Glyph.Group & {
+    /** One song (or null when Glyph does not know it), or many (500 at most). */
+    info(ref: string): Glyph.Song | null;
+    info(refs: string[]): { songs: (Glyph.Song | null)[] };
+    /** The songs Glyph showed last. */
+    shown(): { songs: Glyph.Song[] };
+    /** Puts a decoration on songs (5000 at most per plugin); deco null takes it away. */
+    mark(ref: string | string[], deco: Glyph.SongDeco | null): void;
+    /** Marks every song that fits a rule, now and later (50 at most); null clears. */
+    rules(rules: Glyph.SongRule[] | null): void;
+    /** Removes all your marks and rules. */
+    clear(): void;
+  };
 };
