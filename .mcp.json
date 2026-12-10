@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "glyph-plugin": {
+      "command": "node",
+      "args": [".glyph/mcp.mjs", "--apps", ".glyph/apps"]
+    }
+  }
+}

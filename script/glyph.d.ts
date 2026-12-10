@@ -11,7 +11,7 @@ declare namespace Glyph {
     duration_s?: number | null;
     explicit?: boolean;
     liked?: boolean;
-    /** Saved on this device. (Glyph 0.15.5) */
+    /** Saved on this device. (Glyph 0.16.0) */
     downloaded?: boolean;
     /** 0 to 1 while it downloads, null while the size is unknown; missing otherwise. */
     downloading?: number | null;
@@ -265,7 +265,7 @@ declare const glyph: {
   stats: Glyph.Group;
   settings: Glyph.Group;
   audio: Glyph.Group;
-  /** Permission "songs" (Glyph 0.15.5). */
+  /** Permission "songs" (Glyph 0.16.0). */
   songs: Glyph.Group & {
     /** One song (or null when Glyph does not know it), or many (500 at most). */
     info(ref: string): Glyph.Song | null;
